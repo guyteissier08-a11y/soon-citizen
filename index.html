@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#040812" />
+  <title>SOON™ CITIZEN — L'Alpha Définitive (2012–2026+)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@600;800;900&family=Rajdhani:wght@500;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated deep-space background -->
+  <canvas id="bg-canvas" aria-hidden="true"></canvas>
+  <div class="scanlines" aria-hidden="true"></div>
+  <div class="vignette" aria-hidden="true"></div>
+
+  <!-- Global persistent MobiGlas HUD -->
+  <header id="hud" class="hud hidden">
+    <div class="hud-left">
+      <div class="hud-pill hud-fps" title="Performance garantie par CryEngine/Lumberyard/StarEngine">
+        <span class="dot"></span>
+        <span id="hud-fps-val">22</span> FPS
+      </div>
+      <div class="hud-pill hud-ram hide-xs">
+        RAM <span id="hud-ram-val">48.2</span>/64 Go
+      </div>
+    </div>
+    <div class="hud-center">
+      <div class="hud-act-label" id="hud-act-label">ACTE 1 / 5</div>
+      <div class="hud-dots" id="hud-dots" aria-label="Progression">
+        <span class="hud-dot" data-act="1"></span>
+        <span class="hud-dot" data-act="2"></span>
+        <span class="hud-dot" data-act="3"></span>
+        <span class="hud-dot" data-act="4"></span>
+        <span class="hud-dot" data-act="5"></span>
+      </div>
+    </div>
+    <div class="hud-right">
+      <div class="hud-pill hud-pledge" id="hud-pledge-pill" title="Dépenses fictives (0€ réel)">
+        $<span id="hud-pledge-val">0</span>
+      </div>
+      <button id="btn-chapters" class="hud-icon-btn" title="Chapitres" aria-label="Choisir un chapitre">☰</button>
+      <button id="btn-sound" class="hud-icon-btn" title="Son" aria-label="Activer ou couper le son">🔊</button>
+    </div>
+  </header>
+
+  <!-- Floating global chat (F12) -->
+  <div id="global-chat" class="global-chat hidden" aria-live="polite">
+    <div class="chat-header">
+      <span>F12 • GLOBAL CHAT (STANTON-EU)</span>
+      <button id="btn-chat-toggle" class="chat-close" aria-label="Réduire le chat">–</button>
+    </div>
+    <div id="chat-feed" class="chat-feed"></div>
+  </div>
+
+  <!-- Toast / Popup container -->
+  <div id="toast-layer" class="toast-layer" aria-live="assertive"></div>
+
+  <!-- Screen shake wrapper -->
+  <main id="app" class="app">
+
+    <!-- ==================== ACT 0: TITLE SCREEN ==================== -->
+    <section id="screen-title" class="screen active">
+      <div class="title-card glass-panel">
+        <div class="alpha-badge">
+          <span class="pulse-dot"></span>
+          ALPHA 3.24.9.1.7b-EPTU • BUILD <span id="build-year">2012–2026</span>
+        </div>
+
+        <h1 class="game-logo">
+          <span class="logo-soon">SOON<sup class="tm">™</sup></span>
+          <span class="logo-citizen">CITIZEN</span>
+        </h1>
+        <p class="subtitle">
+          <span class="strike">Answer the Call 2016</span>
+          <span class="strike">2019</span>
+          <span class="strike">2023</span>
+          <strong class="gold">« Two More Years™ »</strong>
+        </p>
+
+        <!-- Live funding counter -->
+        <div class="funding-strip">
+          <div class="funding-label">FINANCEMENT PARTICIPATIF EN DIRECT</div>
+          <div class="funding-amount" id="funding-counter">$924,618,402</div>
+          <div class="funding-sub">Jeux terminés : <strong>0</strong> • JPG vendus : <strong id="jpg-counter">14 892 310</strong></div>
+        </div>
+
+        <!-- Roadmap to a Roadmap gag bar -->
+        <div class="roadmap-mini">
+          <div class="roadmap-mini-top">
+            <span>ROADMAP DE LA ROADMAP</span>
+            <span id="roadmap-pct">94%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill amber" id="roadmap-fill" style="width: 94%"></div>
+          </div>
+        </div>
+
+        <!-- Starter Ship selector -->
+        <div class="ship-select-label">CHOISISSEZ VOTRE « STARTER PACK » (0€ RÉEL)</div>
+        <div class="ship-grid" id="ship-grid" role="radiogroup" aria-label="Vaisseaux de départ">
+          <!-- Injected by game.js -->
+        </div>
+
+        <div class="title-actions">
+          <button id="btn-play" class="btn btn-primary btn-xl">
+            <span class="btn-glow"></span>
+            LANCER L'ALPHA (o7)
+          </button>
+          <div class="title-sub-actions">
+            <button id="btn-open-chapters-title" class="btn btn-ghost btn-sm">Choisir un acte</button>
+            <button id="btn-buy-jpg" class="btn btn-gold btn-sm">Acheter un Idris (+1 900$)</button>
+          </div>
+        </div>
+
+        <p class="disclaimer">
+          Parodie affectueuse de Star Citizen • Jouable au téléphone &amp; au clavier/souris • 3 à 5 min
+        </p>
+      </div>
+    </section>
+
+    <!-- ==================== LAUNCHER / LOADING SCREEN ==================== -->
+    <section id="screen-loading" class="screen">
+      <div class="loading-card glass-panel">
+        <div class="rsi-ring">
+          <div class="ring-outer"></div>
+          <div class="ring-inner"></div>
+          <div class="ring-core">o7</div>
+        </div>
+        <h2 class="section-title">COMPILATION DES SHADERS…</h2>
+        <div id="loading-status" class="mono-text accent">Initialisation du lit quantique…</div>
+        <div class="progress-track lg">
+          <div id="loading-bar" class="progress-fill cyan" style="width: 0%"></div>
+        </div>
+        <div class="loading-meta">
+          <span id="loading-pct">0%</span>
+          <span>Serveur: Stanton-EU-Potato-04</span>
+        </div>
+        <div class="tip-box">
+          <div class="tip-label">ASTUCE DE LA COMMUNAUTÉ</div>
+          <p id="loading-tip">Mets le jeu sur un SSD NVMe. Et achète 64 Go de RAM. Et prie.</p>
+        </div>
+        <button id="btn-skip-loading" class="btn btn-gold btn-sm hidden">
+          Passer le chargement (Pledge Express +15$)
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 1: HAB & T-POSE CONCOURSE ==================== -->
+    <section id="screen-act1" class="screen screen-full">
+      <div class="act-banner">
+        <div>
+          <div class="act-kicker">ACTE 1 • NEW BABBAGE SPACEPORT</div>
+          <h2 class="act-title">Traverse le couloir des PNJ en T-Pose</h2>
+        </div>
+        <div class="act-stat-box">
+          <span class="stat-label">DISTANCE</span>
+          <span class="stat-val" id="act1-dist">100m</span>
+        </div>
+      </div>
+
+      <!-- Brief wakeup gag overlay before canvas starts -->
+      <div id="act1-wakeup" class="mini-modal glass-panel">
+        <div class="eyebrow">HAB 04 • 06:12 STANTON</div>
+        <h3>Tu viens de te réveiller dans ton lit.</h3>
+        <p class="muted">La physique des draps est en Tier 0. Comment sors-tu ?</p>
+        <div class="choice-stack">
+          <button class="btn btn-primary" data-wake="safe">Appuyer sur [Y] (Prudemment)</button>
+          <button class="btn btn-danger" data-wake="clip">Sauter direct du lit (Risqué)</button>
+          <button class="btn btn-ghost" data-wake="o7">Faire un « o7 » au plafond</button>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="act1-stage">
+        <canvas id="canvas-act1"></canvas>
+        <div class="stage-overlay-hint" id="act1-hint">
+          Glisse / Touche les flèches (ou ← → / A D) • Évite les T-Pose &amp; les rampes rouges !
+        </div>
+        <div class="health-bar-float">
+          <span>SANTÉ</span>
+          <div class="mini-bar"><div id="act1-hp" class="mini-bar-fill green" style="width:100%"></div></div>
+          <span id="act1-hp-txt">100%</span>
+        </div>
+      </div>
+
+      <!-- Mobile touch buttons for Act 1 -->
+      <div class="touch-controls" id="act1-touch">
+        <button class="touch-btn" id="act1-left" aria-label="Aller à gauche">◀</button>
+        <button class="touch-btn touch-action" id="act1-o7" aria-label="Saluer o7">o7</button>
+        <button class="touch-btn" id="act1-right" aria-label="Aller à droite">▶</button>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 2: ELEVATOR OF DOOM & RAMP ==================== -->
+    <section id="screen-act2" class="screen">
+      <div class="elevator-layout glass-panel">
+        <div class="act-kicker">ACTE 2 • L'ASCENSEUR DE LA MORT</div>
+        <h2 class="act-title" id="act2-heading">Destination : Hangar 04</h2>
+
+        <!-- Visual elevator shaft -->
+        <div class="elevator-viewport" id="elevator-viewport">
+          <div class="elevator-floor-indicator">
+            <span class="ele-arrow" id="ele-arrow">▲</span>
+            <span class="ele-floor" id="ele-floor">ÉT. 02</span>
+            <span class="ele-alt" id="ele-alt">128 m</span>
+          </div>
+          <div class="elevator-interior" id="elevator-interior">
+            <!-- Behind the doors -->
+            <div class="elevator-behind" id="elevator-behind">
+              <div class="behind-visual" id="behind-visual"></div>
+              <div class="behind-caption" id="behind-caption"></div>
+            </div>
+            <!-- Sliding doors -->
+            <div class="ele-door ele-door-left" id="ele-door-left"></div>
+            <div class="ele-door ele-door-right" id="ele-door-right"></div>
+          </div>
+          <!-- Ramp timing mini-game bar (Round 3) -->
+          <div class="ramp-game hidden" id="ramp-game">
+            <div class="ramp-title">TIMING DE LA RAMPE : CLIQUE DANS LA ZONE VERTE !</div>
+            <div class="timing-track">
+              <div class="timing-zone" id="ramp-zone"></div>
+              <div class="timing-cursor" id="ramp-cursor"></div>
+            </div>
+            <button id="btn-ramp-jump" class="btn btn-primary btn-lg">MONTER LA RAMPE !</button>
+          </div>
+          <!-- Mash stabilize bar (Round 2) -->
+          <div class="mash-game hidden" id="mash-game">
+            <div class="mash-title">CHUTE LIBRE ! STABILISE LE SERVEUR !</div>
+            <div class="progress-track lg">
+              <div id="mash-bar" class="progress-fill amber" style="width:20%"></div>
+            </div>
+            <button id="btn-mash" class="btn btn-danger btn-lg">SPAM [F] / REBOOT PHYSIQUE !</button>
+          </div>
+        </div>
+
+        <p class="elevator-prompt" id="act2-prompt">Appuie sur le bouton d'appel. Il n'y a que 87% de chances qu'il te tue.</p>
+
+        <div class="choice-stack" id="act2-choices">
+          <!-- Populated dynamically -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 3: QUANTUM CARGO RUN + 30K ==================== -->
+    <section id="screen-act3" class="screen screen-full">
+      <div class="act-banner">
+        <div>
+          <div class="act-kicker">ACTE 3 • LIVRAISON DE LARANITE</div>
+          <h2 class="act-title">Objectif : 1 200 000 aUEC</h2>
+        </div>
+        <div class="act-stat-box">
+          <span class="stat-label">QUANTUM</span>
+          <span class="stat-val gold" id="act3-pct">0%</span>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="act3-stage">
+        <canvas id="canvas-act3"></canvas>
+        <div class="cargo-hud">
+          <span>CARGO: <strong id="act3-auec">0</strong> aUEC</span>
+          <span>BOUCLIER: <strong id="act3-hp">100%</strong></span>
+        </div>
+        <div class="stage-overlay-hint" id="act3-hint">
+          Glisse ton doigt / souris (ou ← →) pour esquiver les astéroïdes invisibles &amp; ramasser le loot !
+        </div>
+      </div>
+
+      <!-- Chris Roberts Interruption Overlay -->
+      <div id="chris-modal" class="mini-modal glass-panel hidden">
+        <div class="chris-avatar">CR</div>
+        <div class="eyebrow gold">TRANSMISSION EN DIRECT • CIG</div>
+        <h3 id="chris-title">« STOP TOUT ! »</h3>
+        <p id="chris-quote" class="muted">
+          « Je viens d'avoir une idée incroyable : la physique de la fonte des glaçons dans les cocktails ! »
+        </p>
+        <div class="chris-delay">+6 mois de développement ajoutés à la Roadmap</div>
+        <button id="btn-chris-ok" class="btn btn-primary">D'accord Chris (+6 mois)</button>
+      </div>
+
+      <!-- ERROR 30000 Overlay -->
+      <div id="error30k-modal" class="error-30k-modal hidden">
+        <div class="error-30k-box">
+          <div class="err-code">ERROR — 30000</div>
+          <div class="err-sub">CONNECTION LOST</div>
+          <p class="err-msg">
+            La connexion avec le serveur a été interrompue à <strong>98%</strong> de la livraison.<br />
+            Vos <span class="gold" id="err-lost-auec">1 200 000 aUEC</span> ont rejoint le Néant Quantique.
+          </p>
+          <div class="err-spinner-row">
+            <span class="mini-spinner"></span>
+            <span id="err-status">Tentative de reprise sur serveur en feu…</span>
+          </div>
+          <button id="btn-30k-continue" class="btn btn-danger btn-lg">
+            Respawn (et prendre un CrimeStat injuste)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 4: KLESCHER PRISON MINING ==================== -->
+    <section id="screen-act4" class="screen">
+      <div class="prison-layout glass-panel">
+        <div class="crimestat-bar">
+          <span class="cs-badge">CRIMESTAT 3</span>
+          <span class="cs-reason">Motif : A frôlé une porte de hangar à 1 m/s</span>
+        </div>
+        <h2 class="act-title">Prison de Klescher — Minage forcé</h2>
+        <p class="muted prison-sub">
+          Peine officielle : <span class="strike">4h 37m 12s</span> → <strong>3 cailloux à miner</strong> (ou corrompre un garde !).
+        </p>
+
+        <div class="mining-arena">
+          <div class="rock-display">
+            <div class="rock-svg-wrap" id="rock-wrap">
+              <div class="rock-glow" id="rock-glow"></div>
+              <svg viewBox="0 0 180 150" class="rock-svg" aria-hidden="true">
+                <polygon points="30,120 18,75 48,28 108,18 152,55 162,108 118,136 56,138" fill="#1e293b" stroke="#475569" stroke-width="3"/>
+                <polygon points="48,28 108,18 92,65 55,62" fill="#334155"/>
+                <polygon points="92,65 152,55 118,98 76,94" fill="#0f172a"/>
+                <polygon id="rock-vein-1" points="65,45 86,52 78,80 60,72" fill="#22d3ee" opacity="0.85"/>
+                <polygon id="rock-vein-2" points="106,68 128,74 120,104 102,95" fill="#4ade80" opacity="0.85"/>
+              </svg>
+              <div class="mining-laser" id="mining-laser"></div>
+            </div>
+            <div class="rock-meta">
+              <div class="rock-name" id="rock-name">Hadanite de Copium</div>
+              <div class="rock-progress-count">Caillou <strong id="rock-num">1</strong> / 3</div>
+            </div>
+          </div>
+
+          <div class="mining-gauge-box">
+            <div class="gauge-labels">
+              <span>FROID</span>
+              <span class="green">ZONE IDÉALE</span>
+              <span class="red">SURCHAUFFE !</span>
+            </div>
+            <div class="gauge-track">
+              <div class="gauge-sweet" id="gauge-sweet"></div>
+              <div class="gauge-danger"></div>
+              <div class="gauge-needle" id="gauge-needle"></div>
+            </div>
+            <div class="mine-charge-row">
+              <span>EXTRACTION</span>
+              <div class="progress-track flex1">
+                <div id="mine-charge-bar" class="progress-fill green" style="width:0%"></div>
+              </div>
+              <span id="mine-charge-txt">0%</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="prison-actions">
+          <button id="btn-mine-hold" class="btn btn-primary btn-xl touch-hold-btn">
+            MAINTENIR POUR MINER [ESPACE]
+          </button>
+          <button id="btn-bribe-guard" class="btn btn-gold btn-sm">
+            Corrompre le garde avec un Pack JPG (+250$)
+          </button>
+        </div>
+        <div class="mono-text small muted center" id="prison-msg">
+          Maintiens dans la zone verte. Trop chaud = BOOM !
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ACT 5: CITIZENCON BOSS FIGHT ==================== -->
+    <section id="screen-act5" class="screen screen-full">
+      <div class="act-banner">
+        <div>
+          <div class="act-kicker">ACTE 5 • BOSS FINAL — CITIZENCON 2026</div>
+          <h2 class="act-title" id="boss-name">LA ROADMAP DE 2016</h2>
+        </div>
+        <div class="act-stat-box">
+          <span class="stat-label">PV BOSS</span>
+          <span class="stat-val red" id="boss-hp-txt">100%</span>
+        </div>
+      </div>
+
+      <div class="boss-bar-wrap">
+        <div class="progress-track">
+          <div id="boss-hp-bar" class="progress-fill red" style="width:100%"></div>
+        </div>
+      </div>
+
+      <div class="canvas-stage" id="act5-stage">
+        <canvas id="canvas-act5"></canvas>
+        <div class="boss-player-hud">
+          <span>COQUE: <strong id="act5-hp">100%</strong></span>
+          <span id="boss-phase-tag" class="gold">PHASE 1: SCOPE CREEP</span>
+        </div>
+        <div class="stage-overlay-hint" id="act5-hint">
+          Tir automatique ! Glisse pour esquiver les promesses &amp; utilise ton Super Idris !
+        </div>
+      </div>
+
+      <div class="boss-controls">
+        <button id="btn-super-idris" class="btn btn-gold btn-lg super-btn" disabled>
+          ⚡ SUPER : BUY AN IDRIS (<span id="super-charge">0%</span>)
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== FINALE: RSI RECEIPT & ROADMAP GENERATOR ==================== -->
+    <section id="screen-finale" class="screen">
+      <div class="finale-card glass-panel">
+        <div class="confetti-burst" id="confetti-layer" aria-hidden="true"></div>
+        <div class="alpha-badge success">
+          🎉 VICTOIRE ! • SORTIE COMPLÈTE : « TWO MORE YEARS™ »
+        </div>
+        <h2 class="game-logo small">
+          <span class="logo-soon">FACTURE</span>
+          <span class="logo-citizen">CONCIERGE</span>
+        </h2>
+        <p class="finale-sub">
+          Félicitations citoyen ! Tu as terminé la pré-alpha de la démo de la roadmap.
+        </p>
+
+        <div class="rank-banner">
+          <div class="rank-kicker">TON RANG OFFICIEL SUR SPECTRUM</div>
+          <div class="rank-title" id="finale-rank">Grand Amiral du JPG</div>
+          <div class="rank-quote" id="finale-rank-quote">« C'est une alpha, t'as rien compris au dev ! »</div>
+        </div>
+
+        <div class="receipt-box mono-text">
+          <div class="receipt-row"><span>Temps perdu sur le jeu</span><strong id="stat-time">3m 24s</strong></div>
+          <div class="receipt-row"><span>Morts par bugs / ascenseur / rampe</span><strong id="stat-deaths">2</strong></div>
+          <div class="receipt-row"><span>Erreurs 30K encaissées</span><strong id="stat-30k">1</strong></div>
+          <div class="receipt-row"><span>Vaisseau choisi</span><strong id="stat-ship">Aurora MR</strong></div>
+          <div class="receipt-row"><span>Nouveaux retards causés par Chris</span><strong id="stat-delays">+12 mois</strong></div>
+          <div class="receipt-divider"></div>
+          <div class="receipt-row total">
+            <span>TOTAL PLEDGE FICTIF</span>
+            <strong class="gold" id="stat-pledge">$0</strong>
+          </div>
+          <div class="receipt-note">(0€ réel débité — ton compte bancaire peut respirer o7)</div>
+        </div>
+
+        <!-- Funny Roadmap Promise Generator -->
+        <div class="generator-box">
+          <div class="gen-label">GÉNÉRATEUR DE PROMESSE ROADMAP™</div>
+          <div class="gen-output" id="gen-output">
+            Physique des draps quantiques — Tier 0 (Q4 2029)
+          </div>
+          <button id="btn-gen-promise" class="btn btn-ghost btn-sm">
+            Inventer une nouvelle feature inutile
+          </button>
+        </div>
+
+        <div class="finale-actions">
+          <button id="btn-replay" class="btn btn-primary btn-lg">Rejouer (o7)</button>
+          <button id="btn-share" class="btn btn-gold btn-lg">Copier mon score</button>
+        </div>
+        <button id="btn-finale-chapters" class="btn btn-ghost btn-sm">Rejouer un acte précis</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CHAPTER SELECT MODAL ==================== -->
+  <div id="modal-chapters" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-label="Sélection d'acte">
+    <div class="modal-card glass-panel">
+      <div class="modal-head">
+        <h3>SÉLECTIONNER UN ACTE</h3>
+        <button id="btn-close-chapters" class="hud-icon-btn" aria-label="Fermer">✕</button>
+      </div>
+      <div class="chapter-list">
+        <button class="chapter-item" data-jump="1">
+          <span class="ch-num">01</span>
+          <div><strong>Hab &amp; PNJ en T-Pose</strong><small>New Babbage Spaceport</small></div>
+        </button>
+        <button class="chapter-item" data-jump="2">
+          <span class="ch-num">02</span>
+          <div><strong>L'Ascenseur de la Mort</strong><small>Vide sidéral &amp; Rampe tueuse</small></div>
+        </button>
+        <button class="chapter-item" data-jump="3">
+          <span class="ch-num">03</span>
+          <div><strong>Cargo Run &amp; Error 30K</strong><small>1.2M aUEC perdus à 98%</small></div>
+        </button>
+        <button class="chapter-item" data-jump="4">
+          <span class="ch-num">04</span>
+          <div><strong>Prison de Klescher</strong><small>CrimeStat 3 injuste &amp; Minage</small></div>
+        </button>
+        <button class="chapter-item" data-jump="5">
+          <span class="ch-num">05</span>
+          <div><strong>Boss : La Roadmap 2016</strong><small>CitizenCon Final Fight</small></div>
+        </button>
+        <button class="chapter-item" data-jump="title">
+          <span class="ch-num">00</span>
+          <div><strong>Écran titre &amp; Pledge Store</strong><small>Changer de vaisseau JPG</small></div>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="data.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>
